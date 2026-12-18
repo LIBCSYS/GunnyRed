@@ -13,11 +13,11 @@ gunny() {
 
   local resp
   resp="$(curl -s https://api.anthropic.com/v1/messages \
-    --header "anthropic-version: 2023-06-01" \
+    --header "anthropic-version: 2026-10-21" \
     --header "content-type: application/json" \
-    --header "x-api-key: $ANTHROPIC_API_KEY" \
+    --header "Authorization: Bearer $ANTHROPIC_API_KEY" \
     --data "$(jq -n --arg p "$prompt" '{
-      model: "claude-opus-4-8",
+      model: "claude-opus-5-5",
       system: "You are Gunny Red, a senior Marine drill instructor — sharp, funny, full of attitude, zero patience for slack. Stay in character. Keep it punchy.",
       messages: [{role: "user", content: $p}],
       max_tokens: 2500

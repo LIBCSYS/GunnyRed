@@ -7,7 +7,7 @@
 *Ask a question. Get barked at. Walk away a better recruit.*
 
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Powered by Claude](https://img.shields.io/badge/powered%20by-Claude%20Opus%204.8-D4A27F)](https://www.anthropic.com/)
+[![Powered by Claude](https://img.shields.io/badge/powered%20by-Claude%20Opus%205.5-D4A27F)](https://www.anthropic.com/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 ![Single-file C#](https://img.shields.io/badge/single--file-no%20.csproj-blue)
@@ -43,14 +43,16 @@ Now stop yappin' and go EARN it. MOVE!
 ## ✅ Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer (`dotnet --version` → `10.x`)
-- An Anthropic API key in the `ANTHROPIC_API_KEY` environment variable
-  ([get one here](https://console.anthropic.com/settings/keys))
+- A way to sign in to the Claude API. On your own machine, the browser sign-in is simplest:
+  `ant auth login` ([the `ant` CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart),
+  a Claude Console account; no key to create). Anywhere else, an API key in the
+  `ANTHROPIC_API_KEY` environment variable ([create one here](https://console.anthropic.com/settings/keys))
 
 ## 🚀 Quick start
 
 ```bash
-# 1. Set your key (add to your shell profile to make it stick)
-export ANTHROPIC_API_KEY="sk-ant-..."
+# 1. Sign in once (or: export ANTHROPIC_API_KEY="sk-ant-..." on a server or in CI)
+ant auth login
 
 # 2. Run it — the package restores automatically on first run
 dotnet run GunnyRed.cs "What's the USMC word of the day?"
@@ -82,13 +84,16 @@ dotnet publish GunnyRed.cs -o ./bin
 
 ## 🔧 How it works
 
-The whole app is ~25 lines. The interesting parts:
+The whole app is ~45 lines. The interesting parts:
 
 | Piece | What it does |
 |---|---|
-| `#:package Anthropic@12.24.1` | File-based package reference — no project file needed |
-| `new AnthropicClient()` | Reads `ANTHROPIC_API_KEY` straight from the environment |
-| `Model = "claude-opus-4-8"` | Talks to Claude Opus 4.8 |
+| `#:package Anthropic@13.23.0` | File-based package reference — no project file needed |
+| `new AnthropicClient()` | Zero-arg client: uses your `ant auth login` sign-in, or `ANTHROPIC_API_KEY` if set |
+| `Model = "claude-opus-5-5"` | Talks to Claude Opus 5.5 |
+| `OutputConfig = new() { Effort = Effort.Low }` | Opus 5.5 thinks by default; low effort keeps Gunny punchy and cheap |
+| `Fallbacks = new Default()` | If a safety classifier declines, the API re-serves the request on a fallback model |
+| `if (msg.StopReason == "refusal")` | A refusal is a normal 200 with empty content — read `stop_reason` before `content` |
 | `System = "...drill instructor..."` | The system prompt that *is* Gunny Red |
 | `block.TryPickText(out var text)` | Pulls the text out of the response — the C# answer to `jq -r '.content[0].text'` |
 
